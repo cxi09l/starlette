@@ -560,7 +560,7 @@ class Headers(Mapping[str, str]):
 
     def getlist(self, key: str) -> list[str]:
         get_header_key = key.lower().encode("latin-1")
-        return [item_value.decode("latin-1") for item_key, item_value in self._list if item_key == get_header_key]
+        return [item_value.decode("latin-1") for item_key, item_value in self._list if item_key.lower() == get_header_key]
 
     def mutablecopy(self) -> MutableHeaders:
         return MutableHeaders(raw=self._list[:])
@@ -568,14 +568,14 @@ class Headers(Mapping[str, str]):
     def __getitem__(self, key: str) -> str:
         get_header_key = key.lower().encode("latin-1")
         for header_key, header_value in self._list:
-            if header_key == get_header_key:
+            if header_key.lower() == get_header_key:
                 return header_value.decode("latin-1")
         raise KeyError(key)
 
     def __contains__(self, key: Any) -> bool:
         get_header_key = key.lower().encode("latin-1")
         for header_key, header_value in self._list:
-            if header_key == get_header_key:
+            if header_key.lower() == get_header_key:
                 return True
         return False
 
@@ -609,7 +609,7 @@ class MutableHeaders(Headers):
 
         found_indexes: list[int] = []
         for idx, (item_key, item_value) in enumerate(self._list):
-            if item_key == set_key:
+            if item_key.lower() == set_key:
                 found_indexes.append(idx)
 
         for idx in reversed(found_indexes[1:]):
@@ -629,7 +629,7 @@ class MutableHeaders(Headers):
 
         pop_indexes: list[int] = []
         for idx, (item_key, item_value) in enumerate(self._list):
-            if item_key == del_key:
+            if item_key.lower() == del_key:
                 pop_indexes.append(idx)
 
         for idx in reversed(pop_indexes):
@@ -661,7 +661,7 @@ class MutableHeaders(Headers):
         set_value = value.encode("latin-1")
 
         for idx, (item_key, item_value) in enumerate(self._list):
-            if item_key == set_key:
+            if item_key.lower() == set_key:
                 return item_value.decode("latin-1")
         self._list.append((set_key, set_value))
         return value
