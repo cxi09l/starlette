@@ -664,3 +664,20 @@ def test_multidict() -> None:
     assert q.getlist("a") == ["123"]
     q.update([("a", "456")], a="789", b="123")
     assert q == MultiDict([("a", "456"), ("a", "789"), ("b", "123")])
+
+
+def test_headers_raw_lookups_are_case_insensitive() -> None:
+    headers = Headers(raw=[(b"Content-Type", b"text/plain")])
+    assert headers["content-type"] == "text/plain"
+    assert headers["CONTENT-TYPE"] == "text/plain"
+    assert headers.getlist("Content-Type") == ["text/plain"]
+    assert "content-type" in headers
+
+
+def test_mutable_headers_write_paths_are_case_insensitive() -> None:
+    headers = MutableHeaders(raw=[(b"Content-Type", b"text/plain")])
+    assert headers.setdefault("content-type", "other") == "text/plain"
+    headers["content-type"] = "application/json"
+    assert headers.raw == [(b"content-type", b"application/json")]
+    del headers["CONTENT-TYPE"]
+    assert headers.raw == []
